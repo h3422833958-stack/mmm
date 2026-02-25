@@ -26,7 +26,7 @@ public class Result<T> {
         return result;
     }
 
-    // 失败：返回错误信息
+    // 失败：返回错误信
     public static <T> Result<T> error(String msg) {
         Result<T> result = new Result<>();
         result.code = 1;
