@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hupi.hrms.mapper.DepartmentMapper">
+    <!-- 定义结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.Department">
+        <id column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="dept_desc" property="deptDesc"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有部门 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM department ORDER BY dept_id
+    </select>
+
+    <!-- 根据ID查询部门 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT * FROM department WHERE dept_id = #{deptId}
+    </select>
+
+    <!-- 添加部门 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.Department">
+        INSERT INTO department (
+            dept_name, parent_id, dept_desc, create_time, update_time
+        ) VALUES (
+            #{deptName}, #{parentId}, #{deptDesc}, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 更新部门 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.Department">
+        UPDATE department SET
+            dept_name = #{deptName},
+            parent_id = #{parentId},
+            dept_desc = #{deptDesc},
+            update_time = NOW()
+        WHERE dept_id = #{deptId}
+    </update>
+
+    <!-- 删除部门 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM department WHERE dept_id = #{deptId}
+    </delete>
+</mapper>

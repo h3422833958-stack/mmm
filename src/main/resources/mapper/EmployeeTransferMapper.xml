@@ -1,0 +1,130 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.EmployeeTransferMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.EmployeeTransfer">
+        <id column="et_id" property="etId"/>
+        <result column="emp_id" property="empId"/>
+        <result column="old_dept_id" property="oldDeptId"/>
+        <result column="new_dept_id" property="newDeptId"/>
+        <result column="old_pos_id" property="oldPosId"/>
+        <result column="new_pos_id" property="newPosId"/>
+        <result column="transfer_date" property="transferDate"/>
+        <result column="transfer_reason" property="transferReason"/>
+        <result column="transfer_type" property="transferType"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 关联查询：员工姓名 -->
+        <result column="emp_name" property="empName"/>
+        <!-- 关联查询：员工工号 -->
+        <result column="emp_no" property="empNo"/>
+        <!-- 关联查询：原部门名称 -->
+        <result column="old_dept_name" property="oldDeptName"/>
+        <!-- 关联查询：新部门名称 -->
+        <result column="new_dept_name" property="newDeptName"/>
+        <!-- 关联查询：原岗位名称 -->
+        <result column="old_pos_name" property="oldPosName"/>
+        <!-- 关联查询：新岗位名称 -->
+        <result column="new_pos_name" property="newPosName"/>
+    </resultMap>
+
+    <!-- 查询所有员工调动记录 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT 
+            et.et_id, et.emp_id, et.old_dept_id, et.new_dept_id, et.old_pos_id, et.new_pos_id,
+            et.transfer_date, et.transfer_reason, et.transfer_type, et.create_by,
+            et.create_time, et.update_time,
+            e.emp_name, e.emp_no,
+            od.dept_name AS old_dept_name, 
+            nd.dept_name AS new_dept_name,
+            op.pos_name AS old_pos_name,
+            np.pos_name AS new_pos_name
+        FROM employee_transfer et
+        LEFT JOIN employee e ON et.emp_id = e.emp_id
+        LEFT JOIN department od ON et.old_dept_id = od.dept_id
+        LEFT JOIN department nd ON et.new_dept_id = nd.dept_id
+        LEFT JOIN `position` op ON et.old_pos_id = op.pos_id
+        LEFT JOIN `position` np ON et.new_pos_id = np.pos_id
+        ORDER BY et.et_id DESC
+    </select>
+
+    <!-- 根据ID查询员工调动记录 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT 
+            et.et_id, et.emp_id, et.old_dept_id, et.new_dept_id, et.old_pos_id, et.new_pos_id,
+            et.transfer_date, et.transfer_reason, et.transfer_type, et.create_by,
+            et.create_time, et.update_time,
+            e.emp_name, e.emp_no,
+            od.dept_name AS old_dept_name, 
+            nd.dept_name AS new_dept_name,
+            op.pos_name AS old_pos_name,
+            np.pos_name AS new_pos_name
+        FROM employee_transfer et
+        LEFT JOIN employee e ON et.emp_id = e.emp_id
+        LEFT JOIN department od ON et.old_dept_id = od.dept_id
+        LEFT JOIN department nd ON et.new_dept_id = nd.dept_id
+        LEFT JOIN `position` op ON et.old_pos_id = op.pos_id
+        LEFT JOIN `position` np ON et.new_pos_id = np.pos_id
+        WHERE et.et_id = #{etId}
+    </select>
+
+    <!-- 添加员工调动记录 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.EmployeeTransfer">
+        INSERT INTO employee_transfer (
+            emp_id, old_dept_id, new_dept_id, old_pos_id, new_pos_id,
+            transfer_date, transfer_reason, transfer_type, create_by,
+            create_time, update_time
+        ) VALUES (
+                     #{empId}, #{oldDeptId}, #{newDeptId}, #{oldPosId}, #{newPosId},
+                     #{transferDate}, #{transferReason}, #{transferType}, #{createBy},
+                     NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新员工调动记录 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.EmployeeTransfer">
+        UPDATE employee_transfer SET
+                            emp_id = #{empId},
+                            old_dept_id = #{oldDeptId},
+                            new_dept_id = #{newDeptId},
+                            old_pos_id = #{oldPosId},
+                            new_pos_id = #{newPosId},
+                            transfer_date = #{transferDate},
+                            transfer_reason = #{transferReason},
+                            transfer_type = #{transferType},
+                            create_by = #{createBy},
+                            update_time = NOW()
+        WHERE et_id = #{etId}
+    </update>
+
+    <!-- 删除员工调动记录 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM employee_transfer WHERE et_id = #{id}
+    </delete>
+
+    <!-- 搜索员工调动记录 -->
+    <select id="search" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT 
+            et.et_id, et.emp_id, et.old_dept_id, et.new_dept_id, et.old_pos_id, et.new_pos_id,
+            et.transfer_date, et.transfer_reason, et.transfer_type, et.create_by,
+            et.create_time, et.update_time,
+            e.emp_name, e.emp_no,
+            od.dept_name AS old_dept_name, 
+            nd.dept_name AS new_dept_name,
+            op.pos_name AS old_pos_name,
+            np.pos_name AS new_pos_name
+        FROM employee_transfer et
+        LEFT JOIN employee e ON et.emp_id = e.emp_id
+        LEFT JOIN department od ON et.old_dept_id = od.dept_id
+        LEFT JOIN department nd ON et.new_dept_id = nd.dept_id
+        LEFT JOIN `position` op ON et.old_pos_id = op.pos_id
+        LEFT JOIN `position` np ON et.new_pos_id = np.pos_id
+        WHERE e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+           OR e.emp_no LIKE CONCAT('%', #{keyword}, '%')
+           OR od.dept_name LIKE CONCAT('%', #{keyword}, '%')
+           OR nd.dept_name LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY et.et_id DESC
+    </select>
+</mapper>

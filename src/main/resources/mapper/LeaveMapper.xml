@@ -1,0 +1,101 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.LeaveMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.Leave">
+        <id column="lr_id" property="id"/>
+        <result column="emp_no" property="empNo"/>
+        <result column="emp_name" property="empName"/>
+        <result column="leave_type" property="leaveType"/>
+        <result column="start_time" property="startDate"/>
+        <result column="end_time" property="endDate"/>
+        <result column="leave_days" property="days"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="approver_name" property="approver"/>
+        <result column="approve_remark" property="remark"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="create_time" property="applyTime"/>
+    </resultMap>
+
+    <!-- 查询所有请假记录 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT lr.*, e.emp_no, e.emp_name, a.emp_name AS approver_name
+        FROM leave_record lr
+        LEFT JOIN employee e ON lr.emp_id = e.emp_id
+        LEFT JOIN employee a ON lr.approve_by = a.emp_id
+        ORDER BY lr.lr_id DESC
+    </select>
+
+    <!-- 根据ID查询请假记录 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT lr.*, e.emp_no, e.emp_name, a.emp_name AS approver_name
+        FROM leave_record lr
+        LEFT JOIN employee e ON lr.emp_id = e.emp_id
+        LEFT JOIN employee a ON lr.approve_by = a.emp_id
+        WHERE lr.lr_id = #{id}
+    </select>
+
+    <!-- 添加请假记录 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.Leave">
+        INSERT INTO leave_record (
+            emp_id, leave_type, start_time, end_time, leave_days,
+            reason, status, create_time, update_time
+        ) VALUES (
+                     (
+                         SELECT emp_id FROM employee WHERE emp_no = #{empNo}
+                     ),
+                     #{leaveType}, #{startDate}, #{endDate}, #{days},
+                     #{reason}, 0, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新请假记录 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.Leave">
+        UPDATE leave_record SET
+                            leave_type = #{leaveType},
+                            start_time = #{startDate},
+                            end_time = #{endDate},
+                            leave_days = #{days},
+                            reason = #{reason},
+                            status = #{status},
+                            update_time = NOW(),
+                            approve_by = (
+                                SELECT emp_id FROM employee WHERE emp_name = #{approver}
+                            ),
+                            approve_time = #{approveTime},
+                            approve_remark = #{remark}
+        WHERE lr_id = #{id}
+    </update>
+
+    <!-- 删除请假记录 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM leave_record WHERE lr_id = #{id}
+    </delete>
+
+    <!-- 搜索请假记录 -->
+    <select id="search" parameterType="map" resultMap="BaseResultMap">
+        SELECT lr.*, e.emp_no, e.emp_name, a.emp_name AS approver_name
+        FROM leave_record lr
+        LEFT JOIN employee e ON lr.emp_id = e.emp_id
+        LEFT JOIN employee a ON lr.approve_by = a.emp_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+               OR e.emp_no LIKE CONCAT('%', #{keyword}, '%')
+               OR lr.reason LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test="status == 'pending'">AND lr.status = 0</when>
+                <when test="status == 'approved'">AND lr.status = 1</when>
+                <when test="status == 'rejected'">AND lr.status = 2</when>
+                <when test="status == 'cancelled'">AND lr.status = 3</when>
+            </choose>
+        </if>
+        ORDER BY lr.lr_id DESC
+    </select>
+</mapper>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.EmployeeMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名（解决下划线转驼峰问题） -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.Employee">
+        <id column="emp_id" property="empId"/>
+        <result column="emp_no" property="empNo"/>
+        <result column="emp_name" property="empName"/>
+        <result column="gender" property="gender"/>
+        <result column="birth_date" property="birthDate"/>
+        <result column="id_card" property="idCard"/>
+        <result column="education" property="education"/>
+        <result column="hire_date" property="hireDate"/>
+        <result column="leave_date" property="leaveDate"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="pos_id" property="posId"/>
+        <result column="emp_type" property="empType"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="address" property="address"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="dept_name" property="deptName"/> <!-- 关联部门名称 -->
+        <result column="pos_name" property="posName"/> <!-- 关联岗位名称 -->
+    </resultMap>
+
+    <!-- 查询所有员工（关联部门和岗位表，显示名称） -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name, p.pos_name
+        FROM employee e
+                 LEFT JOIN department d ON e.dept_id = d.dept_id
+                 LEFT JOIN position p ON e.pos_id = p.pos_id
+        WHERE e.status != 2  -- 排除离职员工
+        ORDER BY e.emp_id DESC
+    </select>
+
+    <!-- 根据ID查询员工 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name, p.pos_name
+        FROM employee e
+                 LEFT JOIN department d ON e.dept_id = d.dept_id
+                 LEFT JOIN position p ON e.pos_id = p.pos_id
+        WHERE e.emp_id = #{id}
+    </select>
+
+    <!-- 添加员工 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.Employee">
+        INSERT INTO employee (
+            emp_no, emp_name, gender, birth_date, id_card,
+            education, hire_date, dept_id, pos_id, emp_type,
+            phone, email, address, status, create_time, update_time
+        ) VALUES (
+                     #{empNo}, #{empName}, #{gender}, #{birthDate}, #{idCard},
+                     #{education}, #{hireDate}, #{deptId}, #{posId}, #{empType},
+                     #{phone}, #{email}, #{address}, #{status}, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新员工 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.Employee">
+        UPDATE employee SET
+                            emp_no = #{empNo},
+                            emp_name = #{empName},
+                            gender = #{gender},
+                            birth_date = #{birthDate},
+                            id_card = #{idCard},
+                            education = #{education},
+                            hire_date = #{hireDate},
+                            leave_date = #{leaveDate},
+                            dept_id = #{deptId},
+                            pos_id = #{posId},
+                            emp_type = #{empType},
+                            phone = #{phone},
+                            email = #{email},
+                            address = #{address},
+                            status = #{status},
+                            update_time = NOW()
+        WHERE emp_id = #{empId}
+    </update>
+
+    <!-- 逻辑删除（修改状态为离职） -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        UPDATE employee SET status = 2, leave_date = NOW() WHERE emp_id = #{id}
+    </delete>
+
+    <!-- 搜索员工 -->
+    <select id="search" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name, p.pos_name
+        FROM employee e
+                 LEFT JOIN department d ON e.dept_id = d.dept_id
+                 LEFT JOIN position p ON e.pos_id = p.pos_id
+        WHERE e.status != 2
+        AND (e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+           OR e.emp_no LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY e.emp_id DESC
+    </select>
+
+    <select id="findIdByEmpNo" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT emp_id FROM employee WHERE emp_no = #{empNo} LIMIT 1
+    </select>
+
+    <select id="findIdByEmpName" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT emp_id FROM employee WHERE emp_name = #{empName} LIMIT 1
+    </select>
+</mapper>

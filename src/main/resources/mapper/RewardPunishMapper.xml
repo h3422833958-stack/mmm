@@ -1,0 +1,98 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.RewardPunishMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.RewardPunish">
+        <id column="rp_id" property="rpId"/>
+        <result column="emp_id" property="empId"/>
+        <result column="rp_type" property="rpType"/>
+        <result column="rp_reason" property="rpReason"/>
+        <result column="rp_amount" property="rpAmount"/>
+        <result column="rp_date" property="rpDate"/>
+        <result column="rp_desc" property="rpDesc"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        
+        <!-- 关联查询员工信息以兼容前端显示 -->
+        <result column="emp_no" property="empNo"/>
+        <result column="emp_name" property="empName"/>
+    </resultMap>
+
+    <!-- 查询所有奖惩记录 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT rp.*, e.emp_no, e.emp_name 
+        FROM reward_punish rp
+        LEFT JOIN employee e ON rp.emp_id = e.emp_id
+        ORDER BY rp.rp_id DESC
+    </select>
+
+    <!-- 根据ID查询奖惩记录 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT rp.*, e.emp_no, e.emp_name 
+        FROM reward_punish rp
+        LEFT JOIN employee e ON rp.emp_id = e.emp_id
+        WHERE rp.rp_id = #{id}
+    </select>
+
+    <!-- 添加奖惩记录 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.RewardPunish">
+        INSERT INTO reward_punish (
+            emp_id, rp_type, rp_reason, rp_amount, rp_date, rp_desc, create_by, create_time, update_time
+        ) VALUES (
+                     #{empId}, #{rpType}, #{rpReason}, #{rpAmount}, #{rpDate}, #{rpDesc}, #{createBy}, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新奖惩记录 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.RewardPunish">
+        UPDATE reward_punish SET
+                            emp_id = #{empId},
+                            rp_type = #{rpType},
+                            rp_reason = #{rpReason},
+                            rp_amount = #{rpAmount},
+                            rp_date = #{rpDate},
+                            rp_desc = #{rpDesc},
+                            create_by = #{createBy},
+                            update_time = NOW()
+        WHERE rp_id = #{rpId}
+    </update>
+
+    <!-- 删除奖惩记录 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM reward_punish WHERE rp_id = #{id}
+    </delete>
+
+    <!-- 搜索奖惩记录 -->
+    <select id="search" parameterType="map" resultMap="BaseResultMap">
+        SELECT rp.*, e.emp_no, e.emp_name 
+        FROM reward_punish rp
+        LEFT JOIN employee e ON rp.emp_id = e.emp_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR e.emp_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR rp.rp_reason LIKE CONCAT('%', #{keyword}, '%')
+                    OR rp.rp_desc LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="type != null and type != ''">
+                <!-- 处理前端传递的字符串类型type参数 -->
+                <choose>
+                    <when test="type == 'reward'">
+                        AND rp.rp_type = 1
+                    </when>
+                    <when test="type == 'punish'">
+                        AND rp.rp_type = 2
+                    </when>
+                    <otherwise>
+                        AND rp.rp_type = #{type}
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY rp.rp_id DESC
+    </select>
+</mapper>

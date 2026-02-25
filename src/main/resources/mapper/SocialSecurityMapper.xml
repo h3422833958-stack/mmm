@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.SocialSecurityMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.SocialSecurity">
+        <id column="ss_id" property="id"/>
+        <result column="emp_id" property="empId"/>
+        <result column="ss_type" property="ssType"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="base_amount" property="baseAmount"/>
+        <result column="company_ratio" property="companyRatio"/>
+        <result column="personal_ratio" property="personalRatio"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="remark" property="remark"/>
+        <!-- 关联查询员工信息 -->
+        <result column="emp_no" property="empNo"/>
+        <result column="emp_name" property="empName"/>
+    </resultMap>
+
+    <!-- 查询所有社保信息 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT 
+            ss.ss_id,
+            ss.emp_id,
+            e.emp_no,
+            e.emp_name,
+            ss.ss_type,
+            ss.start_date,
+            ss.end_date,
+            ss.base_amount,
+            ss.company_ratio,
+            ss.personal_ratio,
+            ss.payment_status,
+            ss.create_time,
+            ss.update_time,
+            ss.remark
+        FROM social_security ss
+        LEFT JOIN employee e ON ss.emp_id = e.emp_id
+        ORDER BY ss.ss_id DESC
+    </select>
+
+    <!-- 根据ID查询社保信息 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT 
+            ss.ss_id,
+            ss.emp_id,
+            e.emp_no,
+            e.emp_name,
+            ss.ss_type,
+            ss.start_date,
+            ss.end_date,
+            ss.base_amount,
+            ss.company_ratio,
+            ss.personal_ratio,
+            ss.payment_status,
+            ss.create_time,
+            ss.update_time,
+            ss.remark
+        FROM social_security ss
+        LEFT JOIN employee e ON ss.emp_id = e.emp_id
+        WHERE ss.ss_id = #{id}
+    </select>
+
+    <!-- 添加社保信息 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.SocialSecurity">
+        INSERT INTO social_security (
+            emp_id, ss_type, start_date, end_date, base_amount, 
+            company_ratio, personal_ratio, payment_status, remark
+        ) VALUES (
+                     #{empId}, #{ssType}, #{startDate}, #{endDate}, #{baseAmount},
+                     #{companyRatio}, #{personalRatio}, #{paymentStatus}, #{remark}
+                 )
+    </insert>
+
+    <!-- 更新社保信息 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.SocialSecurity">
+        UPDATE social_security SET
+                            emp_id = #{empId},
+                            ss_type = #{ssType},
+                            start_date = #{startDate},
+                            end_date = #{endDate},
+                            base_amount = #{baseAmount},
+                            company_ratio = #{companyRatio},
+                            personal_ratio = #{personalRatio},
+                            payment_status = #{paymentStatus},
+                            remark = #{remark}
+        WHERE ss_id = #{id}
+    </update>
+
+    <!-- 删除社保信息 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM social_security WHERE ss_id = #{id}
+    </delete>
+
+    <!-- 搜索社保信息 -->
+    <select id="search" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT 
+            ss.ss_id,
+            ss.emp_id,
+            e.emp_no,
+            e.emp_name,
+            ss.ss_type,
+            ss.start_date,
+            ss.end_date,
+            ss.base_amount,
+            ss.company_ratio,
+            ss.personal_ratio,
+            ss.payment_status,
+            ss.create_time,
+            ss.update_time,
+            ss.remark
+        FROM social_security ss
+        LEFT JOIN employee e ON ss.emp_id = e.emp_id
+        WHERE e.emp_no LIKE CONCAT('%', #{keyword}, '%')
+           OR e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+           OR ss.ss_type LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY ss.ss_id DESC
+    </select>
+</mapper>

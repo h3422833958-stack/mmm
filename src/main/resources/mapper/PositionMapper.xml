@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hupi.hrms.mapper.PositionMapper">
+    <!-- 定义结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.Position">
+        <id column="pos_id" property="posId"/>
+        <result column="pos_name" property="posName"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="pos_desc" property="posDesc"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有岗位 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM position ORDER BY pos_id
+    </select>
+
+    <!-- 根据ID查询岗位 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT * FROM position WHERE pos_id = #{posId}
+    </select>
+
+    <!-- 根据部门ID查询岗位 -->
+    <select id="findByDeptId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT * FROM position WHERE dept_id = #{deptId} ORDER BY pos_id
+    </select>
+
+    <!-- 添加岗位 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.Position">
+        INSERT INTO position (
+            pos_name, dept_id, pos_desc, create_time, update_time
+        ) VALUES (
+            #{posName}, #{deptId}, #{posDesc}, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 更新岗位 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.Position">
+        UPDATE position SET
+            pos_name = #{posName},
+            dept_id = #{deptId},
+            pos_desc = #{posDesc},
+            update_time = NOW()
+        WHERE pos_id = #{posId}
+    </update>
+
+    <!-- 删除岗位 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM position WHERE pos_id = #{posId}
+    </delete>
+</mapper>

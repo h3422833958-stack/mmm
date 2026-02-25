@@ -1,0 +1,88 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hupi.hrms.mapper.SalaryGradeMapper">
+
+    <!-- 定义结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.SalaryGrade">
+        <id column="grade_id" property="gradeId"/>
+        <result column="grade_name" property="gradeName"/>
+        <result column="min_salary" property="minSalary"/>
+        <result column="max_salary" property="maxSalary"/>
+        <result column="basic_ratio" property="basicRatio"/>
+        <result column="performance_ratio" property="performanceRatio"/>
+        <result column="allowance_ratio" property="allowanceRatio"/>
+        <result column="pos_id" property="posId"/>
+        <result column="grade_desc" property="gradeDesc"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="pos_name" property="posName"/><!-- 关联岗位名称 -->
+    </resultMap>
+
+    <!-- 查询所有薪酬级别 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT sg.*, p.pos_name
+        FROM salary_grade sg
+                 LEFT JOIN position p ON sg.pos_id = p.pos_id
+        ORDER BY sg.grade_id DESC
+    </select>
+
+    <!-- 根据ID查询薪酬级别 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT sg.*, p.pos_name
+        FROM salary_grade sg
+                 LEFT JOIN position p ON sg.pos_id = p.pos_id
+        WHERE sg.grade_id = #{gradeId}
+    </select>
+
+    <!-- 添加薪酬级别 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.SalaryGrade">
+        INSERT INTO salary_grade (
+            grade_name, min_salary, max_salary, basic_ratio,
+            performance_ratio, allowance_ratio, pos_id, grade_desc,
+            create_time, update_time
+        ) VALUES (
+                     #{gradeName}, #{minSalary}, #{maxSalary}, #{basicRatio},
+                     #{performanceRatio}, #{allowanceRatio}, #{posId}, #{gradeDesc},
+                     NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新薪酬级别 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.SalaryGrade">
+        UPDATE salary_grade SET
+                                grade_name = #{gradeName},
+                                min_salary = #{minSalary},
+                                max_salary = #{maxSalary},
+                                basic_ratio = #{basicRatio},
+                                performance_ratio = #{performanceRatio},
+                                allowance_ratio = #{allowanceRatio},
+                                pos_id = #{posId},
+                                grade_desc = #{gradeDesc},
+                                update_time = NOW()
+        WHERE grade_id = #{gradeId}
+    </update>
+
+    <!-- 删除薪酬级别 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM salary_grade WHERE grade_id = #{gradeId}
+    </delete>
+
+    <!-- 根据岗位ID查询薪酬级别 -->
+    <select id="findByPosId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT sg.*, p.pos_name
+        FROM salary_grade sg
+                 LEFT JOIN position p ON sg.pos_id = p.pos_id
+        WHERE sg.pos_id = #{posId}
+        ORDER BY sg.grade_id DESC
+    </select>
+
+    <!-- 检查同一岗位下薪酬级别名称是否重复 -->
+    <select id="checkDuplicate" parameterType="com.hupi.hrms.entity.SalaryGrade" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM salary_grade
+        WHERE pos_id = #{posId}
+          AND grade_name = #{gradeName}
+          <if test="gradeId != null">
+              AND grade_id != #{gradeId}
+          </if>
+    </select>
+</mapper>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hupi.hrms.mapper.SalaryStatisticsMapper">
+
+    <!-- 薪资汇总统计 -->
+    <select id="getSalarySummaryStatistics" resultType="com.hupi.hrms.entity.SalarySummaryStatistics">
+        SELECT 
+            COUNT(*) as totalEmployees,
+            COALESCE(SUM(actual_salary), 0) as totalSalary,
+            COALESCE(AVG(actual_salary), 0) as avgSalary,
+            COALESCE(MIN(actual_salary), 0) as minSalary,
+            COALESCE(MAX(actual_salary), 0) as maxSalary,
+            COALESCE(SUM(reward_amount), 0) as totalReward,
+            COALESCE(SUM(punish_amount), 0) as totalPunish,
+            COALESCE(SUM(leave_deduction), 0) as totalLeaveDeduction,
+            #{salaryMonth} as salaryMonth
+        FROM employee_salary 
+        WHERE salary_month = #{salaryMonth}
+    </select>
+
+    <!-- 薪资级别统计 -->
+    <select id="getSalaryGradeStatistics" resultType="com.hupi.hrms.entity.SalaryGradeStatistics">
+        SELECT 
+            COALESCE(sg.grade_name, '无级别') as gradeName,
+            COUNT(*) as employeeCount,
+            COALESCE(AVG(es.actual_salary), 0) as avgSalary,
+            COALESCE(MIN(es.actual_salary), 0) as minSalary,
+            COALESCE(MAX(es.actual_salary), 0) as maxSalary,
+            COALESCE(SUM(es.actual_salary), 0) as totalSalary,
+            ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM employee_salary WHERE salary_month = #{salaryMonth}), 2) as percentage
+        FROM employee_salary es
+        LEFT JOIN salary_grade sg ON es.grade_id = sg.grade_id
+        WHERE es.salary_month = #{salaryMonth}
+        GROUP BY sg.grade_id, sg.grade_name
+        ORDER BY avgSalary DESC
+    </select>
+
+    <!-- 部门薪资统计 -->
+    <select id="getDepartmentSalaryStatistics" resultType="com.hupi.hrms.entity.DepartmentSalaryStatistics">
+        SELECT 
+            COALESCE(d.dept_name, '未分配部门') as deptName,
+            COUNT(*) as employeeCount,
+            COALESCE(AVG(es.actual_salary), 0) as avgSalary,
+            COALESCE(MIN(es.actual_salary), 0) as minSalary,
+            COALESCE(MAX(es.actual_salary), 0) as maxSalary,
+            COALESCE(SUM(es.actual_salary), 0) as totalSalary,
+            ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM employee_salary WHERE salary_month = #{salaryMonth}), 2) as percentage
+        FROM employee_salary es
+        LEFT JOIN employee e ON es.emp_id = e.emp_id
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        WHERE es.salary_month = #{salaryMonth}
+        GROUP BY d.dept_id, d.dept_name
+        ORDER BY avgSalary DESC
+    </select>
+
+    <!-- 员工薪资详细统计 -->
+    <select id="getEmployeeSalaryStatistics" resultType="com.hupi.hrms.entity.SalaryStatistics">
+        SELECT 
+            es.emp_id,
+            e.emp_no,
+            e.emp_name,
+            COALESCE(d.dept_name, '未分配部门') as deptName,
+            COALESCE(p.pos_name, '未分配岗位') as posName,
+            COALESCE(sg.grade_name, '无级别') as gradeName,
+            es.fixed_salary,
+            es.basic_salary,
+            es.performance_salary,
+            es.allowance,
+            es.leave_deduction,
+            es.reward_amount,
+            es.punish_amount,
+            es.actual_salary,
+            es.salary_month,
+            es.salary_start_date,
+            es.salary_end_date,
+            es.create_time,
+            es.update_time
+        FROM employee_salary es
+        LEFT JOIN employee e ON es.emp_id = e.emp_id
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        LEFT JOIN `position` p ON e.pos_id = p.pos_id
+        LEFT JOIN salary_grade sg ON es.grade_id = sg.grade_id
+        WHERE es.salary_month = #{salaryMonth}
+        ORDER BY es.actual_salary DESC
+    </select>
+
+    <!-- 薪资趋势统计（最近12个月） -->
+    <select id="getSalaryTrendStatistics" resultType="com.hupi.hrms.entity.SalarySummaryStatistics">
+        SELECT 
+            salary_month as salaryMonth,
+            COUNT(*) as totalEmployees,
+            COALESCE(SUM(actual_salary), 0) as totalSalary,
+            COALESCE(AVG(actual_salary), 0) as avgSalary,
+            COALESCE(MIN(actual_salary), 0) as minSalary,
+            COALESCE(MAX(actual_salary), 0) as maxSalary,
+            COALESCE(SUM(reward_amount), 0) as totalReward,
+            COALESCE(SUM(punish_amount), 0) as totalPunish,
+            COALESCE(SUM(leave_deduction), 0) as totalLeaveDeduction
+        FROM employee_salary 
+        WHERE salary_month >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 12 MONTH), '%Y%m')
+        GROUP BY salary_month
+        ORDER BY salary_month DESC
+    </select>
+
+    <!-- 奖罚统计 -->
+    <select id="getRewardPunishStatistics" resultType="com.hupi.hrms.entity.SalaryStatistics">
+        SELECT 
+            es.emp_id,
+            e.emp_no,
+            e.emp_name,
+            COALESCE(d.dept_name, '未分配部门') as deptName,
+            COALESCE(p.pos_name, '未分配岗位') as posName,
+            COALESCE(sg.grade_name, '无级别') as gradeName,
+            es.fixed_salary,
+            es.basic_salary,
+            es.performance_salary,
+            es.allowance,
+            es.leave_deduction,
+            es.reward_amount,
+            es.punish_amount,
+            es.actual_salary,
+            es.salary_month,
+            es.salary_start_date,
+            es.salary_end_date,
+            es.create_time,
+            es.update_time
+        FROM employee_salary es
+        LEFT JOIN employee e ON es.emp_id = e.emp_id
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        LEFT JOIN `position` p ON e.pos_id = p.pos_id
+        LEFT JOIN salary_grade sg ON es.grade_id = sg.grade_id
+        WHERE es.salary_month = #{salaryMonth}
+        AND (es.reward_amount > 0 OR es.punish_amount > 0)
+        ORDER BY (es.reward_amount - es.punish_amount) DESC
+    </select>
+
+</mapper>

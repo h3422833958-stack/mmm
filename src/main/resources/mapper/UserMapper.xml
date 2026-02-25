@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace必须与Mapper接口的全类名一致 -->
+<mapper namespace="com.hupi.hrms.mapper.UserMapper">
+
+    <!-- 定义结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="findByUsername" parameterType="String" resultMap="BaseResultMap">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+
+    <!-- 根据ID查询用户 -->
+    <select id="findById" parameterType="Integer" resultMap="BaseResultMap">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有用户 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM sys_user ORDER BY create_time DESC
+    </select>
+
+    <!-- 插入用户 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (
+            username, 
+            password, 
+            nickname, 
+            email, 
+            phone, 
+            avatar, 
+            status, 
+            create_time, 
+            update_time, 
+            remark
+        ) VALUES (
+            #{username}, 
+            #{password}, 
+            #{nickname}, 
+            #{email}, 
+            #{phone}, 
+            #{avatar}, 
+            #{status}, 
+            #{createTime}, 
+            #{updateTime}, 
+            #{remark}
+        )
+    </insert>
+
+    <!-- 更新用户信息 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.User">
+        UPDATE sys_user 
+        SET 
+            nickname = #{nickname}, 
+            email = #{email}, 
+            phone = #{phone}, 
+            avatar = #{avatar},
+            status = #{status},
+            remark = #{remark}, 
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="delete" parameterType="Integer">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <!-- 更新用户最后登录时间 -->
+    <update id="updateLastLoginTime" parameterType="com.hupi.hrms.entity.User">
+        UPDATE sys_user 
+        SET last_login_time = #{lastLoginTime}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新用户状态 -->
+    <update id="updateStatus" parameterType="map">
+        UPDATE sys_user 
+        SET status = #{status}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新用户密码 -->
+    <update id="updatePassword" parameterType="map">
+        UPDATE sys_user 
+        SET password = #{password}, 
+            update_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+</mapper>

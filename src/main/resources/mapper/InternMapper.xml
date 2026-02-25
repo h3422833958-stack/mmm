@@ -1,0 +1,85 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须和Mapper接口的全路径一致 -->
+<mapper namespace="com.hupi.hrms.mapper.InternMapper">
+
+    <!-- 定义结果映射：数据库字段名→实体类属性名 -->
+    <resultMap id="BaseResultMap" type="com.hupi.hrms.entity.Intern">
+        <id column="emp_id" property="id"/>
+        <result column="emp_no" property="studentId"/>
+        <result column="emp_name" property="internName"/>
+        <result column="gender" property="gender"/>
+        <result column="school" property="school"/>
+        <result column="major" property="major"/>
+        <result column="dept_name" property="department"/>
+        <result column="emp_name" property="supervisor"/>
+        <result column="hire_date" property="startDate"/>
+        <result column="leave_date" property="endDate"/>
+        <result column="status" property="status"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有实习生信息 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name
+        FROM employee e
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        WHERE e.emp_type = 2
+        ORDER BY e.emp_id DESC
+    </select>
+
+    <!-- 根据ID查询实习生信息 -->
+    <select id="findById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name
+        FROM employee e
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        WHERE e.emp_id = #{id} AND e.emp_type = 2
+    </select>
+
+    <!-- 添加实习生信息 -->
+    <insert id="insert" parameterType="com.hupi.hrms.entity.Intern">
+        INSERT INTO employee (
+            emp_no, emp_name, gender, education,
+            hire_date, dept_id, pos_id, emp_type,
+            phone, email, status, create_time, update_time
+        ) VALUES (
+                     #{studentId}, #{internName}, #{gender}, '本科',
+                     #{startDate}, 1, 1, 2,
+                     #{phone}, #{email}, 1, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 更新实习生信息 -->
+    <update id="update" parameterType="com.hupi.hrms.entity.Intern">
+        UPDATE employee SET
+                            emp_name = #{internName},
+                            gender = #{gender},
+                            hire_date = #{startDate},
+                            leave_date = #{endDate},
+                            status = #{status},
+                            phone = #{phone},
+                            email = #{email},
+                            update_time = NOW()
+        WHERE emp_id = #{id} AND emp_type = 2
+    </update>
+
+    <!-- 删除实习生信息 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        UPDATE employee SET status = 2 WHERE emp_id = #{id} AND emp_type = 2
+    </delete>
+
+    <!-- 搜索实习生信息 -->
+    <select id="search" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT e.*, d.dept_name
+        FROM employee e
+        LEFT JOIN department d ON e.dept_id = d.dept_id
+        WHERE e.emp_type = 2
+        AND (
+            e.emp_name LIKE CONCAT('%', #{keyword}, '%')
+            OR e.emp_no LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY e.emp_id DESC
+    </select>
+</mapper>
