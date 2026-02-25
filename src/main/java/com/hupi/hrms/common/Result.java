@@ -33,4 +33,11 @@ public class Result<T> {
         result.msg = msg;
         return result;
     }
+    //gai
+    public static <T> Result<T> erro(String msg) {
+        Result<T> result = new Result<>();
+        result.code = 1;
+        result.msg = msg;
+        return result;
+    }
 }
