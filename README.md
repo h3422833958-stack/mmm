@@ -1,7 +1,7 @@
 # HRMS 后端系统
 
 ## 项目简介
-人力资源管理系统（HRMS）后端是基于Spring Boot框架开发的RESTful API服务，为前端系统提供数据支持和业务逻辑处理
+人力资源管理系统（HRMS）后端是基于Spring Boot框架开发的RESTful API服务，为前端系统提供数据支持和业务逻辑处理.
 
 ## 技术栈
 - **后端框架**: Spring Boot 2.6.13
